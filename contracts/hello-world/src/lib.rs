@@ -1,136 +1,145 @@
 #![allow(non_snake_case)]
 #![no_std]
-use soroban_sdk::{contract, contracttype, contractimpl, log, Env, Symbol, String, BytesN, symbol_short};
+use soroban_sdk::{contract, contracttype, contractimpl, log, Env, Symbol, Address, symbol_short};
 
-// Structure to store document proof information
+// Structure to store carbon credit information
 #[contracttype]
 #[derive(Clone)]
-pub struct DocumentProof {
-    pub doc_hash: BytesN<32>,      // SHA-256 hash of the document
-    pub timestamp: u64,             // Time when proof was registered
-    pub owner: String,              // Owner/submitter identifier
-    pub description: String,        // Optional description
-    pub exists: bool                // Flag to check if proof exists
+pub struct CarbonCredit {
+    pub credit_id: u64,
+    pub owner: Address,
+    pub amount: u64,        // Amount of carbon credits in tons
+    pub price_per_ton: u64, // Price per ton in stroops
+    pub is_listed: bool,    // Whether the credit is listed for sale
 }
 
-// Enum for mapping document hash to its proof
+// Counter for generating unique credit IDs
+const CREDIT_COUNTER: Symbol = symbol_short!("CR_COUNT");
+
+// Mapping credit_id to CarbonCredit
 #[contracttype]
-pub enum ProofBook {
-    Proof(BytesN<32>)
+pub enum CreditBook {
+    Credit(u64)
 }
 
-// Symbol for tracking total registered proofs
-const TOTAL_PROOFS: Symbol = symbol_short!("T_PROOFS");
+// Platform statistics
+#[contracttype]
+#[derive(Clone)]
+pub struct PlatformStats {
+    pub total_credits: u64,
+    pub total_trades: u64,
+    pub total_volume: u64, // Total carbon credits traded
+}
+
+const STATS: Symbol = symbol_short!("STATS");
 
 #[contract]
-pub struct ProofOfExistenceContract;
+pub struct CarbonCreditContract;
 
 #[contractimpl]
-impl ProofOfExistenceContract {
+impl CarbonCreditContract {
     
-    /// Register a new document proof with timestamp
-    /// Returns true if successfully registered, false if already exists
-    pub fn register_proof(
-        env: Env, 
-        doc_hash: BytesN<32>, 
-        owner: String, 
-        description: String
-    ) -> bool {
+    // Function to mint/register new carbon credits
+    pub fn mint_credits(env: Env, owner: Address, amount: u64, price_per_ton: u64) -> u64 {
+        owner.require_auth();
         
-        // Check if proof already exists
-        let existing_proof = Self::get_proof(env.clone(), doc_hash.clone());
+        let mut credit_counter: u64 = env.storage().instance().get(&CREDIT_COUNTER).unwrap_or(0);
+        credit_counter += 1;
         
-        if existing_proof.exists {
-            log!(&env, "Document proof already exists!");
-            return false;
-        }
-        
-        // Get current timestamp from ledger
-        let timestamp = env.ledger().timestamp();
-        
-        // Create new document proof
-        let proof = DocumentProof {
-            doc_hash: doc_hash.clone(),
-            timestamp,
-            owner,
-            description,
-            exists: true
+        let new_credit = CarbonCredit {
+            credit_id: credit_counter,
+            owner: owner.clone(),
+            amount,
+            price_per_ton,
+            is_listed: false,
         };
         
-        // Store the proof
-        env.storage().instance().set(&ProofBook::Proof(doc_hash.clone()), &proof);
+        // Store the credit
+        env.storage().instance().set(&CreditBook::Credit(credit_counter), &new_credit);
+        env.storage().instance().set(&CREDIT_COUNTER, &credit_counter);
         
-        // Update total proof count
-        let mut total: u64 = env.storage().instance().get(&TOTAL_PROOFS).unwrap_or(0);
-        total += 1;
-        env.storage().instance().set(&TOTAL_PROOFS, &total);
+        // Update platform stats
+        let mut stats = Self::get_platform_stats(env.clone());
+        stats.total_credits += amount;
+        env.storage().instance().set(&STATS, &stats);
         
-        // Extend storage TTL
-        env.storage().instance().extend_ttl(17280, 17280); // ~30 days
+        env.storage().instance().extend_ttl(5000, 5000);
         
-        log!(&env, "Document proof registered successfully at timestamp: {}", timestamp);
-        true
+        log!(&env, "Carbon credits minted - ID: {}, Amount: {} tons", credit_counter, amount);
+        credit_counter
     }
     
-    /// Retrieve proof information for a document hash
-    pub fn get_proof(env: Env, doc_hash: BytesN<32>) -> DocumentProof {
-        let key = ProofBook::Proof(doc_hash.clone());
+    // Function to list credits for sale
+    pub fn list_for_sale(env: Env, credit_id: u64, price_per_ton: u64) {
+        let mut credit = Self::get_credit(env.clone(), credit_id);
         
-        env.storage().instance().get(&key).unwrap_or(DocumentProof {
-            doc_hash: doc_hash.clone(),
-            timestamp: 0,
-            owner: String::from_str(&env, "Not_Found"),
-            description: String::from_str(&env, "Not_Found"),
-            exists: false
+        credit.owner.require_auth();
+        
+        if credit.credit_id == 0 {
+            panic!("Credit not found");
+        }
+        
+        credit.is_listed = true;
+        credit.price_per_ton = price_per_ton;
+        
+        env.storage().instance().set(&CreditBook::Credit(credit_id), &credit);
+        env.storage().instance().extend_ttl(5000, 5000);
+        
+        log!(&env, "Credit ID {} listed for sale at {} per ton", credit_id, price_per_ton);
+    }
+    
+    // Function to buy carbon credits
+    pub fn buy_credits(env: Env, credit_id: u64, buyer: Address) {
+        buyer.require_auth();
+        
+        let mut credit = Self::get_credit(env.clone(), credit_id);
+        
+        if credit.credit_id == 0 {
+            panic!("Credit not found");
+        }
+        
+        if !credit.is_listed {
+            panic!("Credit is not listed for sale");
+        }
+        
+        if credit.owner == buyer {
+            panic!("Cannot buy your own credits");
+        }
+        
+        // Transfer ownership
+        credit.owner = buyer.clone();
+        credit.is_listed = false;
+        
+        env.storage().instance().set(&CreditBook::Credit(credit_id), &credit);
+        
+        // Update platform stats
+        let mut stats = Self::get_platform_stats(env.clone());
+        stats.total_trades += 1;
+        stats.total_volume += credit.amount;
+        env.storage().instance().set(&STATS, &stats);
+        
+        env.storage().instance().extend_ttl(5000, 5000);
+        
+        log!(&env, "Credit ID {} purchased by buyer", credit_id);
+    }
+    
+    // Function to get credit details
+    pub fn get_credit(env: Env, credit_id: u64) -> CarbonCredit {
+        env.storage().instance().get(&CreditBook::Credit(credit_id)).unwrap_or(CarbonCredit {
+            credit_id: 0,
+            owner: Address::from_string(&soroban_sdk::String::from_str(&env, "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF")),
+            amount: 0,
+            price_per_ton: 0,
+            is_listed: false,
         })
     }
     
-    /// Verify if a document exists and return its timestamp
-    /// Returns timestamp if exists, 0 if not found
-    pub fn verify_existence(env: Env, doc_hash: BytesN<32>) -> u64 {
-        let proof = Self::get_proof(env.clone(), doc_hash);
-        
-        if proof.exists {
-            log!(&env, "Document exists! Registered at: {}", proof.timestamp);
-            proof.timestamp
-        } else {
-            log!(&env, "Document proof not found");
-            0
-        }
-    }
-    
-    /// Get total number of registered proofs
-    pub fn get_total_proofs(env: Env) -> u64 {
-        env.storage().instance().get(&TOTAL_PROOFS).unwrap_or(0)
-    }
-}
-
-#[cfg(test)]
-mod test {
-    use super::*;
-    use soroban_sdk::{Env, String, BytesN};
-
-    #[test]
-    fn test_register_and_verify() {
-        let env = Env::default();
-        let contract_id = env.register_contract(None, ProofOfExistenceContract);
-        let client = ProofOfExistenceContractClient::new(&env, &contract_id);
-        
-        // Create a sample document hash
-        let doc_hash = BytesN::from_array(&env, &[1u8; 32]);
-        let owner = String::from_str(&env, "Alice");
-        let description = String::from_str(&env, "Test Document");
-        
-        // Register proof
-        let result = client.register_proof(&doc_hash, &owner, &description);
-        assert_eq!(result, true);
-        
-        // Verify existence
-        let timestamp = client.verify_existence(&doc_hash);
-        assert!(timestamp > 0);
-        
-        // Try to register again (should fail)
-        let result2 = client.register_proof(&doc_hash, &owner, &description);
-        assert_eq!(result2, false);
+    // Function to get platform statistics
+    pub fn get_platform_stats(env: Env) -> PlatformStats {
+        env.storage().instance().get(&STATS).unwrap_or(PlatformStats {
+            total_credits: 0,
+            total_trades: 0,
+            total_volume: 0,
+        })
     }
 }

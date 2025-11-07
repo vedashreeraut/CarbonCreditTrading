@@ -1,175 +1,94 @@
-# Proof of Existence
+# Carbon Credit Trading Platform
 
 ## Project Title
-**Proof of Existence - Blockchain Timestamping Service**
+**Carbon Credit Trading Platform**
 
 ## Project Description
-Proof of Existence is a decentralized timestamping service built on the Stellar blockchain using Soroban smart contracts. It enables users to prove that a document existed at a specific point in time without revealing the document's contents. By storing cryptographic hashes of documents on the blockchain with immutable timestamps, users can establish verifiable proof of ownership, creation, or existence for any digital file.
+A blockchain-based platform built on the Stellar network using Soroban smart contracts to facilitate the trading and tracking of carbon credits. This decentralized solution enables organizations and individuals to mint, list, buy, and track carbon credits transparently and efficiently. The platform provides a secure and immutable record of all carbon credit transactions, promoting accountability in carbon offset initiatives.
 
-This service is particularly valuable for intellectual property protection, legal documentation, content creation verification, and any scenario where proving the existence of a document at a specific time is crucial.
+## Project Vision
+Our vision is to create a transparent, efficient, and accessible marketplace for carbon credits that accelerates global climate action. By leveraging blockchain technology, we aim to:
 
-### Project Vision
-Our vision is to democratize access to notarization and timestamping services by leveraging blockchain technology. We aim to:
+- **Democratize Access**: Enable businesses and individuals of all sizes to participate in carbon credit markets
+- **Ensure Transparency**: Provide immutable tracking of carbon credits from creation to retirement
+- **Reduce Friction**: Eliminate intermediaries and reduce transaction costs in carbon credit trading
+- **Build Trust**: Create a verifiable system where every carbon credit's origin and ownership history is traceable
+- **Scale Impact**: Facilitate increased investment in carbon reduction projects through improved market liquidity
 
-- **Eliminate intermediaries**: Remove the need for expensive notary services and centralized timestamp authorities
-- **Ensure immutability**: Provide tamper-proof evidence of document existence through blockchain's inherent properties
-- **Maintain privacy**: Allow users to prove document existence without revealing sensitive content
-- **Enable global accessibility**: Offer a borderless service available to anyone with internet access
-- **Build trust**: Create a transparent and verifiable system for establishing proof of existence
+## Key Features
 
-By building on Stellar's fast and low-cost blockchain infrastructure, we make cryptographic timestamping accessible and practical for everyday use, from protecting creative works to securing legal documents.
+### 1. **Carbon Credit Minting**
+- Organizations can register and mint new carbon credits representing verified carbon reduction projects
+- Each credit has a unique ID for tracking and verification
+- Specify amount (in tons of CO2) and initial pricing
 
-### Key Features
+### 2. **Trading Marketplace**
+- List carbon credits for sale with customizable pricing per ton
+- Secure peer-to-peer trading without intermediaries
+- Automatic ownership transfer upon successful purchase
+- Built-in authentication ensures only owners can list their credits
 
-#### 1. **Document Registration**
-- Register any document by submitting its SHA-256 hash to the blockchain
-- Automatic timestamping using Stellar ledger time ensures accuracy and immutability
-- Owner identification and optional description for context
-- Duplicate prevention - each document can only be registered once
+### 3. **Transparent Tracking**
+- Query individual credit details including current owner, amount, and listing status
+- Complete ownership history maintained on-chain
+- Real-time platform statistics showing total credits, trades, and volume
 
-#### 2. **Proof Verification**
-- Instantly verify if a document was registered on the blockchain
-- Retrieve the exact timestamp when the document was first registered
-- Public verification - anyone can check proof of existence with the document hash
+### 4. **Platform Analytics**
+- Track total carbon credits in circulation
+- Monitor number of completed trades
+- Calculate total trading volume for market insights
 
-#### 3. **Ownership Tracking**
-- Associate document proofs with owner identifiers
-- Add optional descriptions for better record-keeping
-- Maintain a complete audit trail of registered documents
+## Future Scope
 
-#### 4. **Decentralized Storage**
-- All proofs stored on Stellar blockchain ensuring permanence
-- No central point of failure
-- Transparent and publicly verifiable records
-- Extended storage TTL for long-term persistence
+### Phase 1: Enhanced Trading Features
+- **Fractional Trading**: Allow users to buy/sell partial amounts of carbon credits
+- **Auction Mechanism**: Implement bidding systems for competitive pricing
+- **Escrow Services**: Add secure escrow for high-value transactions
+- **Batch Operations**: Enable bulk listing and trading of multiple credits
 
-#### 5. **Privacy Preservation**
-- Only cryptographic hashes are stored, never the actual documents
-- Content remains completely private
-- Verification possible without exposing document contents
+### Phase 2: Verification & Compliance
+- **Oracle Integration**: Connect to real-world carbon verification organizations
+- **Compliance Tracking**: Automated regulatory reporting and compliance checks
+- **Credit Retirement**: Implement mechanism to permanently retire used credits
+- **Certification Levels**: Tiered system for different quality standards (Gold Standard, VCS, etc.)
 
-### Future Scope
+### Phase 3: Advanced Features
+- **Carbon Credit NFTs**: Represent unique environmental projects as NFTs
+- **Staking Rewards**: Incentivize long-term holding of carbon credits
+- **Portfolio Management**: Tools for tracking and managing credit portfolios
+- **API Integration**: RESTful APIs for third-party platform integration
 
-#### Phase 1: Enhanced Functionality
-- **Multi-signature support**: Allow multiple parties to co-sign document proofs
-- **Proof revocation**: Enable owners to mark proofs as revoked or superseded
-- **Batch registration**: Support registering multiple documents in a single transaction
-- **Metadata enrichment**: Add support for IPFS links, document types, and custom tags
+### Phase 4: Ecosystem Expansion
+- **Multi-Chain Support**: Bridge carbon credits across different blockchain networks
+- **DeFi Integration**: Use carbon credits as collateral in DeFi protocols
+- **Impact Dashboard**: Visual analytics showing environmental impact metrics
+- **Mobile Application**: Native mobile apps for iOS and Android
+- **Community Governance**: DAO structure for platform decisions and upgrades
 
-#### Phase 2: Integration & Tooling
-- **Web interface**: User-friendly dApp for easy document registration and verification
-- **CLI tool**: Command-line interface for developer and power user workflows
-- **API service**: RESTful API for third-party integrations
-- **Browser extensions**: Quick verification tools for Chrome, Firefox, and Edge
-- **Mobile applications**: iOS and Android apps for on-the-go verification
-
-#### Phase 3: Advanced Features
-- **Document versioning**: Track multiple versions of the same document with timestamp chains
-- **Hierarchical proofs**: Support for document collections and folder structures
-- **Smart contract notifications**: Event emission for real-time monitoring
-- **Cross-chain bridges**: Expand to other blockchain networks for broader reach
-- **NFT integration**: Convert proofs into tradeable NFTs for ownership transfer
-
-#### Phase 4: Enterprise Solutions
-- **Organizational accounts**: Multi-user accounts with role-based access control
-- **Compliance reporting**: Automated audit logs and compliance documentation
-- **SLA guarantees**: Enterprise-grade service level agreements
-- **Private deployments**: Option for organizations to deploy private instances
-- **Legal framework integration**: Partnerships with legal tech platforms for seamless workflow
-
-#### Phase 5: Ecosystem Development
-- **Developer SDK**: Comprehensive libraries for JavaScript, Python, Rust, and Go
-- **Marketplace**: Platform for third-party applications and services
-- **Education programs**: Documentation, tutorials, and certification courses
-- **Community governance**: Transition to DAO for decentralized decision-making
-- **Incentive mechanisms**: Reward system for validators and early adopters
+### Phase 5: Enterprise & Scale
+- **Corporate Solutions**: White-label platform for enterprises
+- **Carbon Footprint Calculator**: Integrated tools to calculate and offset emissions
+- **Automated Offsetting**: Smart contracts for automatic carbon credit purchasing
+- **International Standards**: Integration with global carbon credit registries
+- **AI-Powered Insights**: Machine learning for price predictions and market analysis
 
 ---
 
-## Technical Specifications
-
-### Smart Contract Functions
-
-1. **`register_proof(doc_hash, owner, description)`**
-   - Registers a new document proof on the blockchain
-   - Returns: `bool` (true if successful, false if already exists)
-
-2. **`get_proof(doc_hash)`**
-   - Retrieves complete proof information for a document
-   - Returns: `DocumentProof` struct
-
-3. **`verify_existence(doc_hash)`**
-   - Quick verification of document existence
-   - Returns: `u64` timestamp (0 if not found)
-
-4. **`get_total_proofs()`**
-   - Returns total count of registered proofs
-   - Returns: `u64`
-
-### Data Structure
-
-```rust
-DocumentProof {
-    doc_hash: BytesN<32>,    // SHA-256 hash
-    timestamp: u64,          // Ledger timestamp
-    owner: String,           // Owner identifier
-    description: String,     // Optional description
-    exists: bool            // Existence flag
-}
-```
-
----
+## Technical Stack
+- **Blockchain**: Stellar Network
+- **Smart Contract**: Soroban SDK (Rust)
+- **Storage**: On-chain persistent storage with TTL management
+- **Authentication**: Built-in address-based authentication
 
 ## Getting Started
+1. Deploy the smart contract to Stellar testnet/mainnet
+2. Interact with the contract using Soroban CLI or integrated frontend
+3. Mint carbon credits representing your verified carbon reduction projects
+4. List credits for sale or purchase available credits from the marketplace
 
-### Prerequisites
-- Rust and Cargo installed
-- Soroban CLI tools
-- Stellar account with testnet/mainnet access
-
-### Installation
-```bash
-# Clone the repository
-git clone <repository-url>
-
-# Build the contract
-cargo build --target wasm32-unknown-unknown --release
-
-# Deploy to Stellar testnet
-soroban contract deploy --wasm target/wasm32-unknown-unknown/release/proof_of_existence.wasm
-```
-
-### Usage Example
-```bash
-# Generate document hash
-sha256sum document.pdf
-
-# Register proof (replace with actual hash and contract ID)
-soroban contract invoke \
-  --id <CONTRACT_ID> \
-  --fn register_proof \
-  --arg <DOC_HASH> \
-  --arg "Owner Name" \
-  --arg "Important Contract"
-
-# Verify existence
-soroban contract invoke \
-  --id <CONTRACT_ID> \
-  --fn verify_existence \
-  --arg <DOC_HASH>
-```
+## Contributing
+We welcome contributions from the community! Whether it's code improvements, documentation, or feature suggestions, please feel free to get involved in building a more sustainable future.
 
 ---
 
-## Contributing
-We welcome contributions! Please read our contributing guidelines and submit pull requests to help improve the project.
-
-## License
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Contact
-For questions, support, or collaboration opportunities, please reach out through our community channels or open an issue on GitHub.
-
-## Contract Details
-Contract ID: CCMRSZPBJPQSPJ5ZMA4A4HOJUKZKLTWC7Y43QJWPYAKH6D2NYJ3MNXEX
-![alt text](image.png)
+**Together, we can make carbon neutrality accessible to everyone.**
